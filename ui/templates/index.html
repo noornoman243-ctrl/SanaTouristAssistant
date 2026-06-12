@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>مساعد سنا السياحي - دردشة ذكية</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">مساعد سنا 🧭</div>
+      <p class="subtitle">مرشدك السياحي الذكي</p>
+      <hr>
+      <div class="tasks-panel">
+        <h3>المهام المتاحة</h3>
+        <div id="tasks-list" class="tasks-list"></div>
+      </div>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="header-content">
+          <h2>مرحبًا بك في مساعد سنا السياحي</h2>
+          <p>دردشة ذكية لتنظيم رحلاتك الساحرة في اليمن</p>
+        </div>
+        <div class="header-actions">
+          <button id="clear-btn" class="btn-clear">🗑️ مسح المحادثة</button>
+        </div>
+      </header>
+
+      <section id="messages" class="messages">
+        <div class="welcome-message">
+          <h3>👋 أهلاً وسهلاً!</h3>
+          <p>اسألني عن أي شيء يتعلق برحلتك:</p>
+          <ul id="quick-prompts" class="quick-prompts"></ul>
+          <div class="startup-hint">
+            <p><strong>💡 نصيحة:</strong> للبدء، عيّن متغير البيئة `OPENROUTER_API_KEY` بمفتاح OpenRouter ثم أعد تشغيل الخادم.</p>
+            <code>setx OPENROUTER_API_KEY "sk-..."  # أو في PowerShell: $env:OPENROUTER_API_KEY="sk-..."</code>
+          </div>
+        </div>
+      </section>
+
+      <form id="chat-form" class="composer" action="javascript:void(0);">
+        <input id="message-input" type="text" placeholder="اسأل عن رحلتك... مثال: أين أذهب في صنعاء؟" autocomplete="off">
+        <button id="send-btn" type="submit">➤ إرسال</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+pandas
+openpyxl
+numpy
+openai
+faiss-cpu
+flask
+python-dotenv
+requests
+streamlit
