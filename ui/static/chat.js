@@ -13,6 +13,31 @@ function uuidv4(){
 let session_id = localStorage.getItem('sanaa_session_id');
 if(!session_id){ session_id = uuidv4(); localStorage.setItem('sanaa_session_id', session_id); }
 
+// toggle for showing retrieved snippets
+let showRetrieved = localStorage.getItem('sanaa_show_retrieved');
+if(showRetrieved === null) showRetrieved = '1';
+showRetrieved = showRetrieved === '1';
+
+function updateToggleButton(){
+  const btn = document.getElementById('toggle-retrieved-btn');
+  if(!btn) return;
+  btn.textContent = showRetrieved ? 'إخفاء المقتطفات' : 'عرض المقتطفات';
+  btn.setAttribute('aria-checked', showRetrieved ? 'true' : 'false');
+  btn.classList.toggle('active', showRetrieved);
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const btn = document.getElementById('toggle-retrieved-btn');
+  if(btn){
+    updateToggleButton();
+    btn.addEventListener('click', ()=>{
+      showRetrieved = !showRetrieved;
+      localStorage.setItem('sanaa_show_retrieved', showRetrieved ? '1' : '0');
+      updateToggleButton();
+    });
+  }
+});
+
 const quickPrompts = [
   { label: '🔍 ابحث عن وجهات سياحية', prompt: 'أريد اقتراحات لأفضل وجهات سياحية في اليمن مع تفاصيل عن الأنشطة والمواصلات.' },
   { label: '📋 خطط رحلة متكاملة', prompt: 'خطط لي رحلة سياحية لمدة 4 أيام في صنعاء مع ميزانية معتدلة.' },
@@ -124,6 +149,33 @@ form.addEventListener('submit', async (e)=>{
         taskInfo = ` <small style="color:#999">[${data.task}]</small>`;
       }
       appendMessage((data.reply || 'لا توجد استجابة') + taskInfo, 'assistant');
+
+      // show retrieved snippets with descriptive Arabic labels for both place and source_field
+      if(showRetrieved && data.retrieved && Array.isArray(data.retrieved) && data.retrieved.length){
+        const FIELD_LABELS = {
+          'full': 'المحتوى الكامل',
+          'description': 'الوصف',
+          'location': 'الموقع',
+          'cost': 'التكلفة',
+          'place_name': 'اسم المكان'
+        };
+
+        const container = document.createElement('div');
+        container.className = 'retrieved-list';
+        data.retrieved.forEach(item => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'retrieved-item';
+          const src = item.source_field || 'full';
+          const srcLabel = FIELD_LABELS[src] || src;
+          const placeLabel = item.place_name ? `<strong>اسم المكان:</strong> ${item.place_name}` : '';
+          const sourceLabelHtml = `<strong>المصدر:</strong> ${srcLabel}`;
+          const header = placeLabel ? `${placeLabel} — ${sourceLabelHtml}` : sourceLabelHtml;
+          itemEl.innerHTML = `<div class="retrieved-title">${header}</div><div class="retrieved-snippet">${(item.snippet||'').replace(/\n/g,'<br>')}</div>`;
+          container.appendChild(itemEl);
+        });
+        messages.appendChild(container);
+        messages.scrollTop = messages.scrollHeight;
+      }
       return;
     }
 

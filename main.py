@@ -35,18 +35,42 @@ all_texts = load_data()
 # تحميل أو إنشاء embeddings
 # =====================================
 
-if os.path.exists("vectors.npy") and os.path.exists("faiss.index"):
+all_embeddings = None
+main_index = None
 
-    print("جاري تحميل الـ embeddings المحفوظة...")
+if os.path.exists("vectors.npy"):
+    try:
+        print("جاري تحميل الـ embeddings المحفوظة...")
+        all_embeddings = np.load("vectors.npy")
+        if os.path.exists("faiss.index"):
+            main_index = load_index("faiss.index")
+        else:
+            main_index = create_faiss_index(all_embeddings)
+            save_index(main_index)
+            print("تم إنشاء وحفظ FAISS index من vectors.npy")
 
-    all_embeddings = np.load("vectors.npy")
+        # verify embedding dimension against current embedding model; rebuild if mismatch
+        try:
+            sample_vec = create_embeddings(["اختبار البعد"], task_type="RETRIEVAL_DOCUMENT")
+            expected_dim = sample_vec.shape[1]
+            if all_embeddings is not None and all_embeddings.ndim == 2 and all_embeddings.shape[1] != expected_dim:
+                print(f'أبعاد المتجهات المحفوظة ({all_embeddings.shape[1]}) تختلف عن المتوقع ({expected_dim}). إعادة الإنشاء...')
+                all_embeddings = create_embeddings(
+                    all_texts,
+                    task_type="RETRIEVAL_DOCUMENT"
+                )
+                np.save("vectors.npy", all_embeddings)
+                main_index = create_faiss_index(all_embeddings)
+                save_index(main_index)
+        except Exception as e:
+            print('تحذير: فحص بعد الـ embedding فشل:', e)
+    except Exception as e:
+        print("فشل تحميل vectors.npy أو faiss.index:", e)
+        all_embeddings = None
+        main_index = None
 
-    main_index = load_index("faiss.index")
-
-else:
-
+if main_index is None:
     print("جاري إنشاء embeddings لأول مرة...")
-
     all_embeddings = create_embeddings(
         all_texts,
         task_type="RETRIEVAL_DOCUMENT"
@@ -144,7 +168,7 @@ print(context[:1000])
 # تنفيذ المهمة حسب قرار الـ Agent
 # =====================================
 
-if task == "comparison":
+if task == "compare":
     try:
         print("Calling compare_items()...", flush=True)
         answer = compare_items(client, query, context)
@@ -153,7 +177,7 @@ if task == "comparison":
 else:
     try:
         print("Calling generate_answer()...", flush=True)
-        answer = generate_answer(client, query, context)
+        answer = generate_answer(client, query, context, task=task)
         print("Received answer (length):", len(answer) if answer else 0)
     except Exception as e:
         answer = f"Error during generate_answer: {e}"
